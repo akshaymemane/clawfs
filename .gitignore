@@ -1,0 +1,54 @@
+# Rust
+/target/
+**/*.rs.bk
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+
+# Local configuration files
+*.local
+.env
+.env.local
+
+# Build artifacts
+dist/
+build/
+out/
+
+# Temporary files
+tmp/
+temp/
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Model files (large)
+models/
+*.onnx
+*.gguf
+
+# Test coverage
+coverage/
+*.profraw
+
+# Documentation build
+site/
+_book/
