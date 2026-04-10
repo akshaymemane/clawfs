@@ -1,0 +1,51 @@
+[workspace]
+members = [
+    "crates/clawfs-core",
+    "crates/clawfs-cli",
+    "crates/clawfs-tui",
+    "crates/clawfs-daemon",
+    "crates/clawfs-analyzer",
+    "crates/clawfs-organizer",
+    "crates/clawfs-models",
+    "crates/clawfs-storage",
+    "crates/clawfs-plugin",
+]
+
+resolver = "2"
+
+[workspace.dependencies]
+# Shared dependencies across crates
+anyhow = "1.0"
+thiserror = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+tokio = { version = "1.0", features = ["full"] }
+tracing = "0.1"
+log = "0.4"
+chrono = "0.4"
+async-trait = "0.1"
+
+[workspace.package]
+version = "0.1.0"
+authors = ["ClawFS Contributors"]
+edition = "2021"
+license = "Apache-2.0 OR MIT"
+description = "AI-powered file organizer for developers with privacy-first architecture"
+repository = "https://github.com/clawfs-org/clawfs"
+readme = "README.md"
+keywords = ["file-organizer", "ai", "developer-tools", "privacy"]
+categories = ["filesystem", "developer-tools"]
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+strip = true
+panic = "abort"
+
+[profile.dev]
+opt-level = 0
+debug = true
+
+[profile.test]
+opt-level = 0
+debug = true

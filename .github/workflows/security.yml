@@ -1,0 +1,317 @@
+name: Security
+
+on:
+  schedule:
+    - cron: '0 0 * * 0'  # Weekly on Sunday at midnight
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  dependency-review:
+    name: Dependency Review
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Dependency Review
+      uses: actions/dependency-review-action@v3
+      with:
+        fail-on-severity: high
+
+  codeql:
+    name: CodeQL Analysis
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [ 'rust' ]
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Initialize CodeQL
+      uses: github/codeql-action/init@v2
+      with:
+        languages: ${{ matrix.language }}
+        queries: security-and-quality
+
+    - name: Autobuild
+      uses: github/codeql-action/autobuild@v2
+
+    - name: Perform CodeQL Analysis
+      uses: github/codeql-action/analyze@v2
+      with:
+        category: "/language:${{matrix.language}}"
+
+  audit:
+    name: Security Audit
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Install Rust
+      uses: dtolnay/rust-toolchain@master
+      with:
+        toolchain: stable
+
+    - name: Install cargo-audit
+      run: cargo install cargo-audit
+
+    - name: Audit dependencies
+      run: cargo audit
+
+    - name: Check for vulnerable dependencies
+      uses: actions-rs/audit-check@v1
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
+
+  snyk:
+    name: Snyk Security Scan
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Run Snyk to check for vulnerabilities
+      uses: snyk/actions/rust@master
+      env:
+        SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+      with:
+        args: --severity-threshold=high
+
+  trivy:
+    name: Trivy Vulnerability Scanner
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Run Trivy vulnerability scanner
+      uses: aquasecurity/trivy-action@master
+      with:
+        scan-type: 'fs'
+        scan-ref: '.'
+        format: 'sarif'
+        output: 'trivy-results.sarif'
+
+    - name: Upload Trivy scan results to GitHub Security tab
+      uses: github/codeql-action/upload-sarif@v2
+      if: always()
+      with:
+        sarif_file: 'trivy-results.sarif'
+
+  gitleaks:
+    name: Secret Detection
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Run Gitleaks
+      uses: gitleaks/gitleaks-action@v2
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  bandit:
+    name: Python Security Scan
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.10'
+
+    - name: Install Bandit
+      run: pip install bandit
+
+    - name: Run Bandit security scan
+      run: |
+        if [ -d "models" ]; then
+          bandit -r models/ -f json -o bandit-report.json || true
+        fi
+
+  semgrep:
+    name: Semgrep Security Scan
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Run Semgrep
+      uses: returntocorp/semgrep-action@v1
+      with:
+        config: p/security-audit
+
+  checkov:
+    name: Infrastructure Security Scan
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Run Checkov
+      uses: bridgecrewio/checkov-action@master
+      with:
+        directory: .
+        framework: all
+        quiet: true
+        output_format: sarif
+        output_file_path: checkov-results.sarif
+
+    - name: Upload Checkov results
+      uses: github/codeql-action/upload-sarif@v2
+      if: always()
+      with:
+        sarif_file: checkov-results.sarif
+
+  osv-scanner:
+    name: OSV Scanner
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Run OSV Scanner
+      uses: google/osv-scanner-action@v1
+      with:
+        scan: lockfile
+
+  sbom:
+    name: Generate SBOM
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Install Rust
+      uses: dtolnay/rust-toolchain@master
+      with:
+        toolchain: stable
+
+    - name: Install cargo-cyclonedx
+      run: cargo install cargo-cyclonedx
+
+    - name: Generate CycloneDX SBOM
+      run: cargo cyclonedx --all --format json --output bom.json
+
+    - name: Upload SBOM
+      uses: actions/upload-artifact@v3
+      with:
+        name: sbom
+        path: bom.json
+
+  license-compliance:
+    name: License Compliance
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Install Rust
+      uses: dtolnay/rust-toolchain@master
+      with:
+        toolchain: stable
+
+    - name: Install cargo-license
+      run: cargo install cargo-license
+
+    - name: Check licenses
+      run: |
+        cargo license --json > licenses.json
+        # Check for incompatible licenses
+        if grep -q "GPL" licenses.json; then
+          echo "Found GPL licenses. Please review."
+          cat licenses.json
+          exit 1
+        fi
+
+  security-summary:
+    name: Security Summary
+    runs-on: ubuntu-latest
+    needs: [dependency-review, codeql, audit, snyk, trivy, gitleaks, bandit, semgrep, checkov, osv-scanner, sbom, license-compliance]
+    if: always()
+    steps:
+    - name: Generate security report
+      run: |
+        echo "# Security Scan Summary" > security-report.md
+        echo "" >> security-report.md
+        echo "## Job Results" >> security-report.md
+        echo "" >> security-report.md
+        
+        echo "| Job | Status |" >> security-report.md
+        echo "|-----|--------|" >> security-report.md
+        
+        echo "| Dependency Review | ${{ needs.dependency-review.result }} |" >> security-report.md
+        echo "| CodeQL Analysis | ${{ needs.codeql.result }} |" >> security-report.md
+        echo "| Security Audit | ${{ needs.audit.result }} |" >> security-report.md
+        echo "| Snyk Scan | ${{ needs.snyk.result }} |" >> security-report.md
+        echo "| Trivy Scan | ${{ needs.trivy.result }} |" >> security-report.md
+        echo "| Secret Detection | ${{ needs.gitleaks.result }} |" >> security-report.md
+        echo "| Python Security | ${{ needs.bandit.result }} |" >> security-report.md
+        echo "| Semgrep Scan | ${{ needs.semgrep.result }} |" >> security-report.md
+        echo "| Infrastructure Security | ${{ needs.checkov.result }} |" >> security-report.md
+        echo "| OSV Scanner | ${{ needs.osv-scanner.result }} |" >> security-report.md
+        echo "| SBOM Generation | ${{ needs.sbom.result }} |" >> security-report.md
+        echo "| License Compliance | ${{ needs.license-compliance.result }} |" >> security-report.md
+        
+        echo "" >> security-report.md
+        echo "## Summary" >> security-report.md
+        echo "" >> security-report.md
+        
+        # Count failures
+        failures=0
+        if [[ "${{ needs.dependency-review.result }}" == "failure" ]]; then ((failures++)); fi
+        if [[ "${{ needs.codeql.result }}" == "failure" ]]; then ((failures++)); fi
+        if [[ "${{ needs.audit.result }}" == "failure" ]]; then ((failures++)); fi
+        if [[ "${{ needs.snyk.result }}" == "failure" ]]; then ((failures++)); fi
+        if [[ "${{ needs.trivy.result }}" == "failure" ]]; then ((failures++)); fi
+        if [[ "${{ needs.gitleaks.result }}" == "failure" ]]; then ((failures++)); fi
+        if [[ "${{ needs.bandit.result }}" == "failure" ]]; then ((failures++)); fi
+        if [[ "${{ needs.semgrep.result }}" == "failure" ]]; then ((failures++)); fi
+        if [[ "${{ needs.checkov.result }}" == "failure" ]]; then ((failures++)); fi
+        if [[ "${{ needs.osv-scanner.result }}" == "failure" ]]; then ((failures++)); fi
+        if [[ "${{ needs.sbom.result }}" == "failure" ]]; then ((failures++)); fi
+        if [[ "${{ needs.license-compliance.result }}" == "failure" ]]; then ((failures++)); fi
+        
+        if [ $failures -eq 0 ]; then
+          echo "✅ All security checks passed!" >> security-report.md
+        else
+          echo "❌ $failures security check(s) failed!" >> security-report.md
+        fi
+
+    - name: Upload security report
+      uses: actions/upload-artifact@v3
+      with:
+        name: security-report
+        path: security-report.md
+
+    - name: Comment on PR
+      if: github.event_name == 'pull_request'
+      uses: actions/github-script@v6
+      with:
+        script: |
+          const fs = require('fs');
+          const report = fs.readFileSync('security-report.md', 'utf8');
+          
+          github.rest.issues.createComment({
+            issue_number: context.issue.number,
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            body: report
+          });

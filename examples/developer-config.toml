@@ -1,0 +1,357 @@
+# Developer Configuration for ClawFS
+# Optimized for software developers with multiple projects
+
+[general]
+daemon_mode = true  # Run as background service
+log_level = "info"
+data_dir = "~/.local/share/clawfs"
+cache_dir = "~/.cache/clawfs"
+
+[monitoring]
+# Watch development directories
+watch_directories = [
+    "~/Projects",
+    "~/workspace",
+    "~/src",
+    "~/code",
+    "~/Documents/Projects",
+]
+
+# Common development directories to exclude
+exclude_directories = [
+    "node_modules",
+    ".git",
+    "target",
+    "dist",
+    "build",
+    "out",
+    ".build",
+    ".gradle",
+    ".mvn",
+    ".idea",
+    ".vscode",
+    ".vs",
+    "__pycache__",
+    ".pytest_cache",
+    ".venv",
+    "venv",
+    "env",
+    ".env",
+    "vendor",
+    "packages",
+    "bin",
+    "obj",
+    ".next",
+    ".nuxt",
+    ".output",
+    "coverage",
+    ".nyc_output",
+]
+
+# Development file patterns to exclude
+exclude_patterns = [
+    "*.tmp",
+    "*.temp",
+    "*.swp",
+    "*.swo",
+    "*.swn",
+    "*.bak",
+    "*.log",
+    "*.pid",
+    "*.lock",
+    "*.pid",
+    "*.DS_Store",
+    "Thumbs.db",
+    "desktop.ini",
+    "*.class",
+    "*.jar",
+    "*.war",
+    "*.ear",
+    "*.pyc",
+    "*.pyo",
+    "*.pyd",
+    "*.so",
+    "*.dll",
+    "*.exe",
+    "*.out",
+    "*.app",
+    "*.ipa",
+    "*.apk",
+    "*.dmg",
+    "*.pkg",
+    "*.deb",
+    "*.rpm",
+    "*.msi",
+]
+
+debounce_ms = 2000  # Longer debounce for development (files change frequently)
+max_file_size = 52428800  # 50 MB (larger for development assets)
+follow_symlinks = false
+recursive = true
+
+[organization]
+mode = "suggest"  # Suggest first, then move after confirmation
+ask_for_confirmation = true
+create_backups = true
+backup_dir = "~/.local/share/clawfs/backups/development"
+max_backup_age_days = 7  # Keep backups for a week
+keep_symlinks = false
+conflict_resolution = "ask"  # Always ask for conflicts in development
+
+[ai]
+provider = "local"  # Use local AI for privacy
+model = "clawfs-developer"
+prefer_local = true
+local_model_dir = "~/.local/share/clawfs/models/developer"
+max_tokens = 2000  # More tokens for code analysis
+temperature = 0.3  # Lower temperature for more deterministic code analysis
+cache_responses = true
+cache_ttl_seconds = 7200  # 2 hours cache for development
+
+[plugins]
+enabled = [
+    "code",
+    "document",
+    "git",
+    "docker",
+    "ci-cd",
+]
+
+directories = [
+    "~/.config/clawfs/plugins",
+    "~/.local/share/clawfs/plugins",
+]
+
+auto_load = true
+sandbox_mode = "restricted"
+
+# Development-specific rules
+[[rules]]
+id = "organize-code-by-language"
+name = "Organize code by language"
+description = "Move code files to language-specific directories"
+priority = 100
+enabled = true
+
+[[rules.conditions]]
+type = "extension"
+value = ["rs", "toml", "lock"]
+
+[[rules.conditions]]
+type = "not"
+value = { type = "in_project", value = true }
+
+[[rules.actions]]
+type = "move_to"
+value = "~/Projects/Rust/${file_name}"
+
+[[rules]]
+id = "organize-nodejs-projects"
+name = "Organize Node.js projects"
+description = "Keep Node.js projects organized"
+priority = 90
+enabled = true
+
+[[rules.conditions]]
+type = "has_file"
+value = "package.json"
+
+[[rules.actions]]
+type = "keep_in_place"
+value = true
+
+[[rules.actions]]
+type = "tag"
+value = ["nodejs", "javascript", "typescript"]
+
+[[rules]]
+id = "organize-python-projects"
+name = "Organize Python projects"
+description = "Keep Python projects organized"
+priority = 90
+enabled = true
+
+[[rules.conditions]]
+type = "has_file"
+value = ["requirements.txt", "pyproject.toml", "setup.py"]
+
+[[rules.actions]]
+type = "keep_in_place"
+value = true
+
+[[rules.actions]]
+type = "tag"
+value = ["python"]
+
+[[rules]]
+id = "organize-docker-files"
+name = "Organize Docker files"
+description = "Move Docker files to appropriate locations"
+priority = 80
+enabled = true
+
+[[rules.conditions]]
+type = "name_matches"
+value = ["Dockerfile", "docker-compose*.yml", "docker-compose*.yaml"]
+
+[[rules.actions]]
+type = "move_to"
+value = "${project_root}/docker"
+
+[[rules]]
+id = "organize-documentation"
+name = "Organize documentation"
+description = "Move documentation files to docs directory"
+priority = 70
+enabled = true
+
+[[rules.conditions]]
+type = "name_matches"
+value = ["README*", "CONTRIBUTING*", "LICENSE*", "CHANGELOG*", "TODO*"]
+
+[[rules.actions]]
+type = "move_to"
+value = "${project_root}/docs"
+
+[[rules]]
+id = "organize-config-files"
+name = "Organize configuration files"
+description = "Move config files to config directory"
+priority = 60
+enabled = true
+
+[[rules.conditions]]
+type = "extension"
+value = ["json", "yaml", "yml", "toml", "ini", "cfg", "conf", "env"]
+
+[[rules.conditions]]
+type = "name_matches"
+value = ["*.config.*", "config.*", ".*rc", ".env*"]
+
+[[rules.actions]]
+type = "move_to"
+value = "${project_root}/config"
+
+[[rules]]
+id = "clean-temp-files"
+name = "Clean temporary files"
+description = "Delete temporary development files"
+priority = 50
+enabled = true
+
+[[rules.conditions]]
+type = "extension"
+value = ["tmp", "temp", "swp", "swo", "swn", "bak", "log"]
+
+[[rules.conditions]]
+type = "age"
+operator = ">"
+value = "7d"  # Older than 7 days
+
+[[rules.actions]]
+type = "delete"
+
+# Project detection for development
+[[projects]]
+type = "rust"
+name = "Rust Project"
+patterns = ["Cargo.toml"]
+icon = "🦀"
+color = "#dea584"
+
+[[projects]]
+type = "nodejs"
+name = "Node.js Project"
+patterns = ["package.json"]
+icon = "📦"
+color = "#339933"
+
+[[projects]]
+type = "python"
+name = "Python Project"
+patterns = ["requirements.txt", "pyproject.toml", "setup.py"]
+icon = "🐍"
+color = "#3776ab"
+
+[[projects]]
+type = "go"
+name = "Go Project"
+patterns = ["go.mod"]
+icon = "🐹"
+color = "#00add8"
+
+[[projects]]
+type = "java"
+name = "Java Project"
+patterns = ["pom.xml", "build.gradle", "build.gradle.kts"]
+icon = "☕"
+color = "#007396"
+
+[[projects]]
+type = "docker"
+name = "Docker Project"
+patterns = ["Dockerfile", "docker-compose.yml"]
+icon = "🐳"
+color = "#2496ed"
+
+[[projects]]
+type = "web"
+name = "Web Project"
+patterns = ["index.html", "package.json"]
+icon = "🌐"
+color = "#f7df1e"
+
+# File type categories for development
+[[file_types]]
+extensions = ["rs", "toml", "lock"]
+category = "rust"
+icon = "🦀"
+color = "#dea584"
+
+[[file_types]]
+extensions = ["js", "ts", "jsx", "tsx", "json"]
+category = "javascript"
+icon = "📜"
+color = "#f7df1e"
+
+[[file_types]]
+extensions = ["py", "pyc", "pyo", "pyd"]
+category = "python"
+icon = "🐍"
+color = "#3776ab"
+
+[[file_types]]
+extensions = ["java", "class", "jar"]
+category = "java"
+icon = "☕"
+color = "#007396"
+
+[[file_types]]
+extensions = ["go", "mod"]
+category = "go"
+icon = "🐹"
+color = "#00add8"
+
+[[file_types]]
+extensions = ["cpp", "c", "h", "hpp"]
+category = "cpp"
+icon = "⚙️"
+color = "#00599c"
+
+[[file_types]]
+extensions = ["sql", "db", "sqlite"]
+category = "database"
+icon = "🗄️"
+color = "#336791"
+
+[[file_types]]
+extensions = ["md", "markdown", "rst", "txt"]
+category = "documentation"
+icon = "📄"
+color = "#083fa1"
+
+[[file_types]]
+extensions = ["yml", "yaml", "xml", "ini", "cfg"]
+category = "configuration"
+icon = "⚙️"
+color = "#6c757d"

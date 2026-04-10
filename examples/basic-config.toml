@@ -1,0 +1,182 @@
+# Basic ClawFS Configuration
+# This is a simple configuration for getting started with ClawFS
+
+[general]
+# Whether to run in daemon mode
+daemon_mode = false
+
+# Log level: error, warn, info, debug, trace
+log_level = "info"
+
+# Log file path (optional)
+# log_file = "~/.local/share/clawfs/clawfs.log"
+
+# Data directory for ClawFS
+data_dir = "~/.local/share/clawfs"
+
+# Cache directory
+cache_dir = "~/.cache/clawfs"
+
+[monitoring]
+# Directories to watch for changes
+watch_directories = [
+    "~/Documents",
+    "~/Downloads",
+    "~/Desktop",
+]
+
+# Directories to exclude from monitoring
+exclude_directories = [
+    "node_modules",
+    ".git",
+    "target",
+    "__pycache__",
+    ".venv",
+    "venv",
+    "dist",
+    "build",
+]
+
+# File patterns to exclude (glob patterns)
+exclude_patterns = [
+    "*.tmp",
+    "*.temp",
+    "*.swp",
+    "*.swo",
+    "*.swn",
+    "*.bak",
+    ".*",  # Hidden files
+    "Thumbs.db",
+    ".DS_Store",
+    "desktop.ini",
+]
+
+# Debounce interval in milliseconds (wait for file changes to settle)
+debounce_ms = 1000
+
+# Maximum file size to process (in bytes)
+max_file_size = 10485760  # 10 MB
+
+# Whether to follow symbolic links
+follow_symlinks = false
+
+# Whether to watch recursively
+recursive = true
+
+[organization]
+# Organization mode: move, copy, symlink, or suggest
+mode = "suggest"
+
+# Whether to ask for confirmation before organizing
+ask_for_confirmation = true
+
+# Whether to create backups before organizing
+create_backups = true
+
+# Backup directory (optional, defaults to data_dir/backups)
+# backup_dir = "~/.local/share/clawfs/backups"
+
+# Maximum backup age in days (older backups are automatically deleted)
+max_backup_age_days = 30
+
+# Whether to keep organized files in original location (as symlinks)
+keep_symlinks = false
+
+# Conflict resolution strategy: skip, overwrite, rename, or ask
+conflict_resolution = "rename"
+
+[ai]
+# AI provider: local, openai, anthropic, deepseek, ollama, huggingface, custom
+provider = "local"
+
+# API key for cloud providers (use environment variables for security)
+# api_key = "${OPENAI_API_KEY}"
+
+# Base URL for API (for self-hosted providers)
+# base_url = "http://localhost:11434"  # For Ollama
+
+# Model to use
+model = "clawfs-default"
+
+# Whether to use local models when available
+prefer_local = true
+
+# Local model directory (for local provider)
+# local_model_dir = "~/.local/share/clawfs/models"
+
+# Maximum tokens for AI responses
+max_tokens = 1000
+
+# Temperature for AI responses (0.0 to 2.0)
+temperature = 0.7
+
+# Whether to cache AI responses
+cache_responses = true
+
+# Cache TTL in seconds
+cache_ttl_seconds = 3600
+
+[plugins]
+# Enabled plugins
+enabled = [
+    "code",      # Code file organization
+    "document",  # Document organization
+    "image",     # Image organization
+    "archive",   # Archive handling
+    "git",       # Git integration
+]
+
+# Plugin directories to search
+directories = [
+    "~/.config/clawfs/plugins",
+    "/usr/local/share/clawfs/plugins",
+    "/usr/share/clawfs/plugins",
+]
+
+# Whether to load plugins automatically
+auto_load = true
+
+# Plugin sandboxing mode: none, restricted, or full
+sandbox_mode = "restricted"
+
+# Custom organization rules (optional)
+# [[rules]]
+# id = "code-to-projects"
+# name = "Move code files to projects"
+# description = "Move code files to appropriate project directories"
+# priority = 100
+# enabled = true
+# 
+# [[rules.conditions]]
+# type = "extension"
+# value = ["rs", "py", "js", "ts", "go", "java", "cpp"]
+# 
+# [[rules.conditions]]
+# type = "in_project"
+# value = true
+# 
+# [[rules.actions]]
+# type = "move_to"
+# value = "${project_root}/src"
+
+# File type specific settings (optional)
+# [[file_types]]
+# extensions = ["jpg", "jpeg", "png", "gif", "webp"]
+# category = "image"
+# 
+# [[file_types.rules]]
+# type = "organize_by_date"
+# format = "%Y/%m"  # Organize by year/month
+
+# Project detection patterns (optional)
+# [[projects]]
+# type = "rust"
+# patterns = ["Cargo.toml"]
+# 
+# [[projects]]
+# type = "nodejs"
+# patterns = ["package.json"]
+# 
+# [[projects]]
+# type = "python"
+# patterns = ["requirements.txt", "pyproject.toml", "setup.py"]

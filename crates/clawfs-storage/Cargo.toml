@@ -1,0 +1,31 @@
+[package]
+name = "clawfs-storage"
+version = "0.1.0"
+edition = "2021"
+authors = ["ClawFS Contributors"]
+license = "Apache-2.0 OR MIT"
+description = "Metadata storage for ClawFS"
+readme = "README.md"
+repository = "https://github.com/clawfs-org/clawfs"
+keywords = ["database", "storage", "metadata", "sqlite", "search"]
+categories = ["filesystem", "database", "developer-tools"]
+
+[dependencies]
+clawfs-core = { path = "../clawfs-core" }
+tokio = { version = "1.0", features = ["full"] }
+tracing = "0.1"
+anyhow = "1.0"
+thiserror = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+chrono = { version = "0.4", features = ["serde"] }
+sqlx = { version = "0.7", features = ["sqlite", "runtime-tokio-native-tls", "macros", "migrate"] }
+tantivy = "0.22"
+walkdir = "2.5"
+glob = "0.3"
+regex = "1.10"
+dirs = "5.0"
+fs_extra = "1.3"
+
+[dev-dependencies]
+tempfile = "3.10"
