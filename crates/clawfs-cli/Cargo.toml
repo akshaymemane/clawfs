@@ -16,21 +16,21 @@ clawfs-daemon = { path = "../clawfs-daemon" }
 
 # CLI dependencies
 clap = { version = "4.0", features = ["derive"] }
-indicatif = "0.17"
-console = "0.15"
-colored = "2.1"
-dialoguer = "0.11"
+indicatif = "0.18"
+console = "0.16"
+colored = "3.1"
+dialoguer = "0.12"
 shellexpand = "3.1"
 
 # Utilities
 anyhow = "1.0"
-thiserror = "1.0"
+thiserror = "2.0"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 tokio = { version = "1.0", features = ["full"] }
 tracing = "0.1"
 tracing-subscriber = "0.3"
-dirs = "5.0"
+dirs = "6.0"
 
 [dev-dependencies]
 tempfile = "3.10"

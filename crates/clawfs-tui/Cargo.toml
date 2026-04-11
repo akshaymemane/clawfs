@@ -17,18 +17,18 @@ clawfs-organizer = { path = "../clawfs-organizer" }
 tokio = { version = "1.0", features = ["full", "rt-multi-thread"] }
 tracing = "0.1"
 anyhow = "1.0"
-thiserror = "1.0"
+thiserror = "2.0"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 chrono = "0.4"
-ratatui = "0.26"
-crossterm = "0.27"
-tui-input = "0.8"
-tui-logger = "0.10"
+ratatui = "0.30"
+crossterm = "0.29"
+tui-input = "0.15"
+tui-logger = "0.18"
 color-eyre = "0.6"
-indicatif = "0.17"
-console = "0.15"
-dialoguer = "0.11"
+indicatif = "0.18"
+console = "0.16"
+dialoguer = "0.12"
 
 [dev-dependencies]
 tempfile = "3.10"
