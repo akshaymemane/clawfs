@@ -14,7 +14,7 @@ categories = ["filesystem", "developer-tools", "terminal"]
 clawfs-core = { path = "../clawfs-core" }
 clawfs-analyzer = { path = "../clawfs-analyzer" }
 clawfs-organizer = { path = "../clawfs-organizer" }
-tokio = { version = "1.0", features = ["full", "rt-multi-thread"] }
+tokio = { version = "1.52", features = ["full", "rt-multi-thread"] }
 tracing = "0.1"
 anyhow = "1.0"
 thiserror = "1.0"
